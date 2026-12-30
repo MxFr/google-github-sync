@@ -1,0 +1,10 @@
+Title,Body,Labels,Status,Issue URL
+"Example: Add onboarding checklist to README","## Why
+New contributors need a short checklist to verify their local setup before opening a pull request.
+
+## What to Build
+- Add a ""Quick Verification"" section to `README.md`.
+- List the exact test and lint commands to run locally.
+
+## Done When
+- `README.md` includes the checklist and all commands run cleanly.","enhancement, documentation",Draft,
