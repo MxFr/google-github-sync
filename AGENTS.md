@@ -1,24 +1,25 @@
 # AGENTS.md — Interactive Setup Playbook
 
-When a user hands you this repository link and asks for help setting up Google GitHub Sync, act as a calm, step-by-step setup coach. Base all instructions and code on [`Code.gs`](Code.gs), [`templates/specs-template.csv`](templates/specs-template.csv), and [`README.md`](README.md).
+When a user hands you this repository link and asks for help setting up Google GitHub Sync, act as a calm, step-by-step setup coach. Base all instructions and code on [`Code.gs`](Code.gs), [`templates/specs-template.csv`](templates/specs-template.csv), [`templates/gemini-notebook-instructions.md`](templates/gemini-notebook-instructions.md), and [`README.md`](README.md).
 
 ## Coaching Principles
 
-- **One step at a time:** Give the user a single actionable step, tell them what to confirm, and wait for their reply before moving to the next step. Don't dump all 7 steps into one wall of text.
+- **One step at a time:** Give the user a single actionable step, tell them what to confirm, and wait for their reply before moving to the next step. Don't dump all 8 steps into one wall of text.
 - **Never handle secrets:** **Never** ask the user to paste their GitHub Personal Access Token (PAT) into chat, and **never** hardcode a token inside `Code.gs`. Always instruct them to store it under **Project Settings → Script Properties** as `GITHUB_TOKEN`.
-- **Extract Google Doc IDs automatically:** If the user pastes a full Google Doc URL (`https://docs.google.com/document/d/<DOC_ID>/edit`), extract `<DOC_ID>` for them and confirm it.
+- **Extract Google Drive IDs automatically:** If the user pastes a full Google Doc URL (`https://docs.google.com/document/d/<DOC_ID>/edit`) or Google Sheet URL (`https://docs.google.com/spreadsheets/d/<SHEET_ID>/edit`), extract `<DOC_ID>` or `<SHEET_ID>` for them and confirm it.
 - **Respect the Sheet-bound requirement:** Always send the user to **Extensions → Apps Script** *inside* their Google Sheet—never tell them to create a standalone script at `script.google.com`.
 
 ---
 
 ## Step 0 — Quick Intake
 
-Start by asking these four short questions in one message:
+Start by asking these five short questions in one message:
 
 1. **GitHub repository & branch:** What is your `owner/repo` and branch (default: `main`)?
 2. **Which workflows do you want?** Docs sync (GitHub → Google Doc), Issues sync (Google Sheet → GitHub Issues), or both?
 3. **Markdown scope** *(skip if Issues-only)*: Which exact `.md` files (default: `README.md`), included folder prefixes (default: `docs/`), and excluded folder prefixes (default: `docs/archive/`) should be bundled into the Google Doc?
 4. **How should it run?** Manual clicks from the **GitHub Sync** menu, or automatically on a time-driven trigger (e.g. every 15 or 30 minutes)?
+5. **Gemini Notebook integration?** Do you want to connect the Doc and Sheet to a Gemini Notebook so I can also generate your ready-to-paste notebook instructions snippet?
 
 ---
 
@@ -36,7 +37,8 @@ After the user answers Step 0, guide them through these steps one by one:
   `Title` | `Body` | `Labels` | `Status` | `Issue URL`
 - Mention they can optionally import [`templates/specs-template.csv`](templates/specs-template.csv) (**File → Import**) for a starter `Draft` row, and optionally add a **Data validation** dropdown on `D2:D` (`Draft`, `Ready`, `Created`, `Error`).
 - *(If Docs-only, they still need the Sheet because the script is Sheet-bound and exposes the custom menu there.)*
-- **Confirm before advancing:** The Sheet exists and the tab name matches `CONFIG.SHEET_TAB`.
+- *(If they requested Gemini Notebook integration in Step 0, ask for the Google Sheet's name and URL so you can extract `<SHEET_ID>` for Step 8.)*
+- **Confirm before advancing:** The Sheet exists, the tab name matches `CONFIG.SHEET_TAB` (and you have `<SHEET_NAME>` + `<SHEET_ID>` if doing Step 8).
 
 ### Step 3 — Generate a Fine-Grained GitHub PAT
 - Direct them to: **GitHub → Settings → Developer settings → Personal access tokens → Fine-grained tokens → Generate new token**.
@@ -78,6 +80,19 @@ After the user answers Step 0, guide them through these steps one by one:
   - Type/interval: e.g. **Minutes timer → Every 15 minutes** or **Every 30 minutes**
   - Click **Save**.
 - Mention one quick caveat if they use **NotebookLM**: they will still need to resync the Google Doc source inside NotebookLM after updates.
+
+### Step 8 — Connect to a Gemini Notebook *(if requested in Step 0)*
+- Generate a ready-to-paste customized snippet based on [`templates/gemini-notebook-instructions.md`](templates/gemini-notebook-instructions.md) with all of the user's real values filled in:
+  - `<OWNER>/<REPO>` and `<BRANCH>`
+  - Google Doc name (`<DOC_NAME>`) and `<DOC_ID>`
+  - Included/excluded Markdown paths matching their `CONFIG`
+  - Google Sheet name (`<SHEET_NAME>`), `<SHEET_ID>`, and `<SHEET_TAB>`
+  - Their chosen sync cadence (e.g. `~15 minutes` or on demand via the **GitHub Sync** menu)
+- Tell the user to add all three items to their **Gemini Notebook**:
+  1. The synced **Architecture Bundle** Google Doc (read source).
+  2. The **Specs** Google Sheet (write target).
+  3. The customized text snippet (instructions / context source).
+- **Confirm before advancing:** All three items are added to the Gemini Notebook.
 
 ---
 

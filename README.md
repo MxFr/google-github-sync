@@ -16,7 +16,7 @@ You can also run both flows together via `Sync All` or put `syncAll` on a time-d
 You don't need to read the whole guide yourself. Hand this repository link to ChatGPT, Claude, Gemini, Antigravity, or Cursor with the prompt below:
 
 ```text
-Please read https://github.com/MxFr/google-github-sync (especially AGENTS.md and Code.gs) and walk me through setting it up step by step. Ask me for my repo details first, then generate a ready-to-paste Code.gs for me.
+Please read https://github.com/MxFr/google-github-sync (especially AGENTS.md and Code.gs) and walk me through setting it up step by step. Ask me for my repo details first, then generate a ready-to-paste Code.gs (and Gemini Notebook instructions if I want them).
 ```
 
 AI agents reading this repository should follow the interactive walkthrough playbook in [`AGENTS.md`](AGENTS.md) and base all generated code on [`Code.gs`](Code.gs).
@@ -113,6 +113,15 @@ Never paste your GitHub token directly into `Code.gs`.
    - **Select type of time based trigger:** e.g. `Minutes timer` → `Every 15 minutes` or `Every 30 minutes`
 4. Click **Save**.
 
+### 8. *(Optional)* Connect to a Gemini Notebook
+
+Turn the synced Doc and Sheet into a lightweight repo-aware notebook where Gemini reads your repository context and drafts new issue rows into the `Specs` tab:
+
+1. Open or create your **Gemini Notebook**.
+2. Add the synced **Architecture Bundle** Google Doc from step 1 (read source for repository context).
+3. Add the **Specs** Google Sheet from step 2 (write target for new issue rows).
+4. Copy [`templates/gemini-notebook-instructions.md`](templates/gemini-notebook-instructions.md), fill in your `<OWNER>/<REPO>`, `<BRANCH>`, Doc/Sheet names and IDs, included/excluded paths, and sync cadence, and paste it into the notebook as a text source or instructions note so Gemini understands the `# File: ...` Doc layout, `A:E` Sheet schema, status lifecycle, and spec-drafting rules.
+
 ---
 
 ## Day-to-Day Usage
@@ -133,9 +142,10 @@ Never paste your GitHub token directly into `Code.gs`.
 - **`Created`** — Set automatically after GitHub returns the new issue; column E receives the `html_url`.
 - **`Error`** — Set automatically if the GitHub API call fails; hover over the `Error` cell to read the error note. Fix the issue, change `Status` back to `Ready`, and re-run (successful retries clear the note automatically).
 
-### Using the Synced Doc with NotebookLM / Gemini
+### Using the Synced Doc and Sheet with Gemini / NotebookLM
 
-Once your repo Markdown is bundled into a single Google Doc, add that Doc as a source in **NotebookLM** or reference it in **Gemini**. After the script updates the Doc, click to resync the Google Doc source inside NotebookLM whenever you want it to pick up the latest commits.
+- **Gemini Notebook:** Attach the synced **Architecture Bundle** Google Doc, the **Specs** Google Sheet, and a filled-in copy of [`templates/gemini-notebook-instructions.md`](templates/gemini-notebook-instructions.md) (see Step 8 above). Gemini can then read your latest repository docs under `# File: ...` headers and draft new `Draft` issue rows into `Specs` without overwriting `Created` rows.
+- **NotebookLM:** Add the synced Google Doc as a source. After the script updates the Doc, click to resync the Google Doc source inside NotebookLM whenever you want it to pick up the latest commits.
 
 ---
 
